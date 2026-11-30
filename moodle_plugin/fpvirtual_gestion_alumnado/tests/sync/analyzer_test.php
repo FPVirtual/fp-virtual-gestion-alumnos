@@ -298,19 +298,20 @@ final class analyzer_test extends \advanced_testcase {
         $config = config::from_array([]);
         $sigad = parser::parse_json(file_get_contents(__DIR__ . '/../fixtures/sigad_basico.json'));
         $analyzer = new analyzer($sigad, moodle_state::load($config), $config, self::NOVIEMBRE);
-        $analyzer->analyze();
+        $plan = $analyzer->analyze();
         $bajas = $analyzer->google_suspensions();
 
-        // Fuera: el de otro dominio, el que está en SIGAD (se reactiva) y el profesor (fuera de ámbito).
-        $this->assertSame(['11111111h', '22222222j'], array_column($bajas, 'username'));
-        $this->assertSame([false, true], array_column($bajas, 'yasuspendido'));
-        $this->assertSame('11111111h' . $dominio, $bajas[0]['email']);
+        // Solo el que ya está suspendido y no figura en SIGAD. Fuera: el que aún está activo (lo
+        // suspende este plan: entrará en la siguiente ejecución), el de otro dominio, el que está
+        // en SIGAD (se reactiva) y el profesor (fuera de ámbito).
+        $this->assertSame(['22222222j'], array_column($bajas, 'username'));
+        $this->assertContains('11111111h', $this->col($plan, plan::SUSPEND_USER, 'username'));
 
         $lineas = explode("\n", trim(report::google_suspend_csv($bajas)));
-        $this->assertCount(3, $lineas);
+        $this->assertCount(2, $lineas);
         $this->assertStringContainsString('Email Address [Required]', $lineas[0]);
-        $this->assertStringContainsString('yasuspendido' . $dominio, $lineas[2]);
-        $this->assertStringEndsWith(',Suspended', $lineas[2]);
+        $this->assertStringContainsString('yasuspendido' . $dominio, $lineas[1]);
+        $this->assertStringEndsWith(',Suspended', $lineas[1]);
     }
 
     public function test_plan_serializable(): void {

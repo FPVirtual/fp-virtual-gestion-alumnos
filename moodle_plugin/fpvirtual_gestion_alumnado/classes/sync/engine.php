@@ -191,18 +191,8 @@ class engine {
                 }
             }
 
-            // 7. Bajas en Google: alumnado que no figura en SIGAD y queda suspendido en Moodle.
-            // En apply se descartan las suspensiones que han fallado (siguen activos en Moodle).
+            // 7. Bajas en Google: alumnado que no figura en SIGAD y ya estaba suspendido en Moodle.
             $bajas = $analyzer->google_suspensions();
-            if ($result) {
-                $fallidas = [];
-                foreach ($result->errors as $error) {
-                    if ($error['type'] === plan::SUSPEND_USER) {
-                        $fallidas[$error['username']] = true;
-                    }
-                }
-                $bajas = array_values(array_filter($bajas, fn($u) => !isset($fallidas[$u['username']])));
-            }
             $csv = $dir . '/' . run_store::ARTIFACTS['bajas'][0];
             file_put_contents($csv, report::google_suspend_csv($bajas));
             chmod($csv, 0600);

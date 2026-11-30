@@ -87,7 +87,7 @@ en formato de carga masiva de usuarios. Solo se actualizan en las ejecuciones en
 | Cola | Qué contiene | Estado en Google |
 |---|---|---|
 | **Altas y reactivaciones** | Cuentas creadas en Moodle, con su contraseña inicial. Se acumulan ejecución tras ejecución. También el alumnado reactivado en Moodle cuya baja ya se había procesado en Google (sin contraseña). | `Active` |
-| **Bajas** | Alumnado que **no figura en SIGAD y está suspendido en Moodle**, con cuenta del dominio `emaildomain`, menos el ya procesado. Se recalcula en cada ejecución. En apply se excluyen las suspensiones que han fallado. | `Suspended` |
+| **Bajas** | Alumnado que **no figura en SIGAD y ya estaba suspendido en Moodle** al empezar la ejecución, con cuenta del dominio `emaildomain`, menos el ya procesado. Se recalcula en cada ejecución; quien se suspende en una ejecución aparece en la siguiente. | `Suspended` |
 
 Flujo: **Descargar CSV** → subirlo en Google → **Marcar como procesado**, que vacía la cola. Las bajas procesadas se
 registran y no vuelven a salir mientras sigan suspendidas; si el alumno se reactiva, su cuenta pasa a la cola de altas.

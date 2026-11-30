@@ -50,7 +50,7 @@ final class google_queue_test extends \advanced_testcase {
      */
     private function baja(string $username, int $userid): array {
         return ['userid' => $userid, 'username' => $username, 'firstname' => 'Luis', 'lastname' => 'Gil',
-            'email' => "{$username}@fpvirtualaragon.es", 'yasuspendido' => true];
+            'email' => "{$username}@fpvirtualaragon.es"];
     }
 
     public function test_altas_se_acumulan_y_se_vacian_al_procesar(): void {

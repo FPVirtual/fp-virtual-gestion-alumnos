@@ -125,19 +125,20 @@ class analyzer {
 
     /**
      * Alumnado que debe estar suspendido en Google: usuarios del ámbito que no figuran en
-     * SIGAD, y que por tanto están suspendidos en Moodle o los suspende este plan (R10),
-     * con cuenta del dominio corporativo. Se llama después de analyze().
+     * SIGAD y que YA están suspendidos en Moodle al empezar la ejecución, con cuenta del
+     * dominio corporativo. Los que suspende este plan (R10) entran en la ejecución siguiente.
+     * Se llama después de analyze().
      *
-     * @return array[] userid, username, firstname, lastname, email y yasuspendido, por username
+     * @return array[] userid, username, firstname, lastname y email, por username
      */
     public function google_suspensions(): array {
         $domain = '@' . \core_text::strtolower($this->config->str('emaildomain'));
         $list = [];
         foreach ($this->moodle->inscope as $userid => $unused) {
-            if (isset($this->matched[$userid])) {
+            $user = $this->moodle->users[$userid];
+            if (isset($this->matched[$userid]) || !$user['suspended']) {
                 continue;
             }
-            $user = $this->moodle->users[$userid];
             $email = \core_text::strtolower($user['email']);
             if ($domain === '@' || !str_ends_with($email, $domain)) {
                 continue;
@@ -148,7 +149,6 @@ class analyzer {
                 'firstname' => $user['firstname'],
                 'lastname' => $user['lastname'],
                 'email' => $email,
-                'yasuspendido' => (bool)$user['suspended'],
             ];
         }
         ksort($list);

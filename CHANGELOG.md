@@ -2,11 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **CSV de bajas para Google: solo alumnado ya suspendido** (plugin 0.2.4). Incluye únicamente a quien no figura en SIGAD y ya estaba suspendido en Moodle al empezar la ejecución. Quien se suspende en una ejecución aparece en el CSV de la siguiente, una vez ya suspendido en Moodle.
+
 ### Added
 
 - **Pestaña Google: CSV de altas y bajas para Google Workspace** (plugin 0.2.3). Dos colas de cuentas pendientes de cargar en la consola de Google, en formato de carga masiva de usuarios, actualizadas en cada ejecución en modo apply:
   - **Altas y reactivaciones** (`Active`): las cuentas creadas, con su contraseña inicial, se acumulan entre ejecuciones; también el alumnado reactivado cuya baja ya se había procesado en Google.
-  - **Bajas** (`Suspended`): alumnado que no figura en SIGAD y está suspendido en Moodle, con cuenta del dominio corporativo, menos el ya procesado.
+  - **Bajas** (`Suspended`): alumnado que no figura en SIGAD y está suspendido en Moodle, con cuenta del dominio corporativo, menos el ya procesado (desde 0.2.4, solo el ya suspendido al empezar la ejecución).
   - Botón **Marcar como procesado**: vacía la cola; las bajas procesadas se registran para no repetirlas. Solo se puede marcar lo descargado: si la cola cambia tras la descarga, hay que descargarla de nuevo.
   - Colas en `{dataroot}/fpvirtual_gestion_alumnado/google/` (0600), con el mismo bloqueo que la sincronización. Pestaña solo con la capacidad `:launch`.
   - Cada ejecución deja además `bajas_google.csv` (lista completa) en su historial, y el informe indica cuántas cuentas incluye.
