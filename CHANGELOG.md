@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Panel del plugin en una sola entrada** (plugin 0.2.2). En *Plugins locales* había cuatro entradas: los ajustes y tres páginas («Gestión alumnado: estado», «historial» y «ejecutar ahora»). Ahora hay una, **FP Virtual: gestión de alumnado**, con las pestañas **Estado**, **Historial**, **Ejecutar ahora** y **Configuración**.
+  - La página de ajustes sigue existiendo (`admin/settings.php?section=local_fpvirtual_gestion_alumnado`), pero oculta en el menú: se llega desde la pestaña Configuración.
+  - Las pestañas respetan las capacidades: *Ejecutar ahora* solo con `:launch`, *Configuración* solo con `moodle/site:config`.
+  - Las URL de las páginas (`admin/status.php`, `admin/logs.php`, `admin/launch.php`) no cambian.
+
 ### Fixed
 
 - **Nombres de los campos de perfil de Moodle** (plugin 0.2.1 y paquete Python). Se usaban `IdSIGAD`, `emailsigad`, `tipoDocumento` y `consentimientoCDD`, que nunca han existido en producción. Los reales, los mismos que usa el legacy de `curso2627`, son `id_sigad`, `email_sigad`, `tipo_documento` y `consentimiento_cdd`. Con los nombres erróneos el IdSIGAD y el email personal se leían vacíos: un dry-run en pre proponía actualizar el perfil de los 3790 alumnos emparejados, sin detectar ningún cambio de documento, y en `apply` las escrituras se habrían ignorado sin avisar.

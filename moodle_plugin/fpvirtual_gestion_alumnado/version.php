@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_fpvirtual_gestion_alumnado';
-$plugin->version = 2026112600;
+$plugin->version = 2026113000;
 $plugin->requires = 2023042400; // Moodle 4.2 (core_external).
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.2.1';
+$plugin->release = '0.2.2';

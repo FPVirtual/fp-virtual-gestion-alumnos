@@ -27,7 +27,7 @@ require_once($CFG->libdir . '/filelib.php');
 
 $component = 'local_fpvirtual_gestion_alumnado';
 
-require_login();
+\local_fpvirtual_gestion_alumnado\output\helper::setup_page('logs.php');
 $context = context_system::instance();
 require_capability('local/fpvirtual_gestion_alumnado:viewstatus', $context);
 
@@ -36,11 +36,6 @@ $page = optional_param('page', 0, PARAM_INT);
 $download = optional_param('download', 0, PARAM_BOOL);
 $file = optional_param('file', 'log', PARAM_ALPHA);
 $runstore = \local_fpvirtual_gestion_alumnado\run_store::class;
-
-$PAGE->set_context($context);
-$PAGE->set_url(new moodle_url('/local/fpvirtual_gestion_alumnado/admin/logs.php'));
-$PAGE->set_title(get_string('menu:logs', $component));
-$PAGE->set_heading(get_string('menu:logs', $component));
 
 // Descarga del log de una ejecución.
 if ($runid && $download) {
@@ -57,6 +52,7 @@ if ($runid && $download) {
 }
 
 echo $OUTPUT->header();
+echo \local_fpvirtual_gestion_alumnado\output\helper::tabs('logs');
 
 // Detalle de una ejecución.
 if ($runid) {
@@ -156,8 +152,5 @@ if (!$runs) {
     echo html_writer::table($table);
     echo $OUTPUT->paging_bar($total, $page, $perpage, $PAGE->url);
 }
-
-$statusurl = new moodle_url('/local/fpvirtual_gestion_alumnado/admin/status.php');
-echo html_writer::div(html_writer::link($statusurl, get_string('menu:status', $component)), 'mt-3');
 
 echo $OUTPUT->footer();

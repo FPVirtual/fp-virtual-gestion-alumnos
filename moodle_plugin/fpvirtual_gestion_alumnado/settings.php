@@ -56,7 +56,8 @@ if ($hassiteconfig) {
         $str("heading:{$id}_desc")
     );
 
-    $settings = new admin_settingpage($component, $str('pluginname'));
+    // Página de ajustes oculta en el menú: se llega desde la pestaña «Configuración» del panel.
+    $settings = new admin_settingpage($component, $str('pluginname'), 'moodle/site:config', true);
 
     // Ejecución.
     $settings->add($heading('run'));
@@ -145,12 +146,11 @@ if ($hassiteconfig) {
 
     $ADMIN->add('localplugins', $settings);
 
-    foreach (['status' => 'viewstatus', 'logs' => 'viewstatus', 'launch' => 'launch'] as $page => $cap) {
-        $ADMIN->add('localplugins', new admin_externalpage(
-            "{$component}_{$page}",
-            $str("menu:{$page}"),
-            new moodle_url("/local/fpvirtual_gestion_alumnado/admin/{$page}.php"),
-            "local/fpvirtual_gestion_alumnado:{$cap}"
-        ));
-    }
+    // Única entrada del menú: el panel, con pestañas Estado, Historial, Ejecutar ahora y Configuración.
+    $ADMIN->add('localplugins', new admin_externalpage(
+        \local_fpvirtual_gestion_alumnado\output\helper::PANEL,
+        $str('pluginname'),
+        new moodle_url('/local/fpvirtual_gestion_alumnado/admin/status.php'),
+        'local/fpvirtual_gestion_alumnado:viewstatus'
+    ));
 }

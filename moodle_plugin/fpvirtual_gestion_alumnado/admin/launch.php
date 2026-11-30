@@ -26,14 +26,9 @@ require_once(__DIR__ . '/../../../config.php');
 
 $component = 'local_fpvirtual_gestion_alumnado';
 
-require_login();
+\local_fpvirtual_gestion_alumnado\output\helper::setup_page('launch.php');
 $context = context_system::instance();
 require_capability('local/fpvirtual_gestion_alumnado:launch', $context);
-
-$PAGE->set_context($context);
-$PAGE->set_url(new moodle_url('/local/fpvirtual_gestion_alumnado/admin/launch.php'));
-$PAGE->set_title(get_string('menu:launch', $component));
-$PAGE->set_heading(get_string('menu:launch', $component));
 
 $statusurl = new moodle_url('/local/fpvirtual_gestion_alumnado/admin/status.php');
 
@@ -52,6 +47,7 @@ if (data_submitted() && confirm_sesskey()) {
 }
 
 echo $OUTPUT->header();
+echo \local_fpvirtual_gestion_alumnado\output\helper::tabs('launch');
 
 $modoactual = (string)get_config($component, 'launchmode') ?: 'dry';
 $config = \local_fpvirtual_gestion_alumnado\config::load();
@@ -96,7 +92,5 @@ echo html_writer::empty_tag('input', [
 echo html_writer::end_tag('form');
 
 echo html_writer::tag('p', get_string('launch:currentmode', $component, $modoactual), ['class' => 'text-muted']);
-
-echo html_writer::div(html_writer::link($statusurl, get_string('menu:status', $component)), 'mt-3');
 
 echo $OUTPUT->footer();

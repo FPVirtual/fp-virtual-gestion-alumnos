@@ -30,6 +30,50 @@ use local_fpvirtual_gestion_alumnado\sync\report;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class helper {
+    /** @var string Nombre de la única entrada del plugin en el árbol de administración. */
+    public const PANEL = 'local_fpvirtual_gestion_alumnado_panel';
+
+    /**
+     * Prepara una página del panel: acceso, contexto, título y URL real.
+     *
+     * Todas las pestañas cuelgan de la misma entrada del menú (self::PANEL).
+     *
+     * @param string $script nombre del script dentro de admin/ (status.php, logs.php, launch.php)
+     * @param array $params parámetros de la URL
+     */
+    public static function setup_page(string $script, array $params = []): void {
+        global $CFG;
+        require_once($CFG->libdir . '/adminlib.php');
+        admin_externalpage_setup(self::PANEL, '', null,
+            new \moodle_url('/local/fpvirtual_gestion_alumnado/admin/' . $script, $params));
+    }
+
+    /**
+     * Barra de pestañas del panel.
+     *
+     * @param string $current pestaña activa: status, logs o launch
+     * @return string
+     */
+    public static function tabs(string $current): string {
+        global $OUTPUT;
+        $component = 'local_fpvirtual_gestion_alumnado';
+        $context = \context_system::instance();
+        $url = fn(string $script) => new \moodle_url('/local/fpvirtual_gestion_alumnado/admin/' . $script);
+
+        $tabs = [
+            new \tabobject('status', $url('status.php'), get_string('tab:status', $component)),
+            new \tabobject('logs', $url('logs.php'), get_string('tab:logs', $component)),
+        ];
+        if (has_capability('local/fpvirtual_gestion_alumnado:launch', $context)) {
+            $tabs[] = new \tabobject('launch', $url('launch.php'), get_string('tab:launch', $component));
+        }
+        if (has_capability('moodle/site:config', $context)) {
+            $tabs[] = new \tabobject('settings', new \moodle_url('/admin/settings.php', ['section' => $component]),
+                get_string('tab:settings', $component));
+        }
+        return $OUTPUT->tabtree($tabs, $current);
+    }
+
     /**
      * Distintivo de estado de una ejecución.
      *

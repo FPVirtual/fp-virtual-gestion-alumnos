@@ -26,16 +26,12 @@ require_once(__DIR__ . '/../../../config.php');
 
 $component = 'local_fpvirtual_gestion_alumnado';
 
-require_login();
+\local_fpvirtual_gestion_alumnado\output\helper::setup_page('status.php');
 $context = context_system::instance();
 require_capability('local/fpvirtual_gestion_alumnado:viewstatus', $context);
 
-$PAGE->set_context($context);
-$PAGE->set_url(new moodle_url('/local/fpvirtual_gestion_alumnado/admin/status.php'));
-$PAGE->set_title(get_string('menu:status', $component));
-$PAGE->set_heading(get_string('menu:status', $component));
-
 echo $OUTPUT->header();
+echo \local_fpvirtual_gestion_alumnado\output\helper::tabs('status');
 echo $OUTPUT->heading(get_string('status:heading', $component));
 
 // Configuración relevante.
@@ -108,14 +104,5 @@ if (!$run) {
     $logurl = new moodle_url('/local/fpvirtual_gestion_alumnado/admin/logs.php', ['runid' => $run->id]);
     echo html_writer::div(html_writer::link($logurl, get_string('status:viewlog', $component)), 'mt-2');
 }
-
-// Enlaces.
-$logsurl = new moodle_url('/local/fpvirtual_gestion_alumnado/admin/logs.php');
-$launchurl = new moodle_url('/local/fpvirtual_gestion_alumnado/admin/launch.php');
-$links = html_writer::link($logsurl, get_string('menu:logs', $component));
-if (has_capability('local/fpvirtual_gestion_alumnado:launch', $context)) {
-    $links .= ' | ' . html_writer::link($launchurl, get_string('menu:launch', $component));
-}
-echo html_writer::div($links, 'mt-3');
 
 echo $OUTPUT->footer();

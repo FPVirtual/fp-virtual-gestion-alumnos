@@ -39,7 +39,7 @@ Después, **Administración del sitio > Notificaciones** para completar la insta
 
 ## Configuración
 
-**Administración del sitio > Plugins > Plugins locales > FP Virtual: gestión de alumnado**
+**Administración del sitio > Plugins > Plugins locales > FP Virtual: gestión de alumnado**, pestaña **Configuración**
 
 | Sección | Ajustes principales |
 |---------|---------------------|
@@ -58,10 +58,14 @@ El horario se ajusta en **Administración del sitio > Servidor > Tareas programa
 
 ### Panel
 
-- **Gestión alumnado: ejecutar ahora** — lanza un dry-run o un apply en segundo plano (tarea adhoc).
-- **Gestión alumnado: estado** — configuración, tarea programada y resumen de la última ejecución.
-- **Gestión alumnado: historial** — cada ejecución con su resumen, informe y ficheros descargables
+Una sola entrada en **Administración del sitio > Plugins > Plugins locales > FP Virtual: gestión de alumnado**,
+con cuatro pestañas:
+
+- **Estado** — configuración, tarea programada y resumen de la última ejecución.
+- **Historial** — cada ejecución con su resumen, informe y ficheros descargables
   (log, informe, plan; el CSV de altas y la copia de SIGAD solo con la capacidad `:launch`).
+- **Ejecutar ahora** — lanza un dry-run o un apply en segundo plano (tarea adhoc). Solo con la capacidad `:launch`.
+- **Configuración** — los ajustes del plugin. Solo para quien puede configurar el sitio.
 
 ### Línea de comandos
 
