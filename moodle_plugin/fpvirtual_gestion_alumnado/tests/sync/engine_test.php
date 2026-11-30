@@ -17,6 +17,7 @@
 namespace local_fpvirtual_gestion_alumnado\sync;
 
 use local_fpvirtual_gestion_alumnado\config;
+use local_fpvirtual_gestion_alumnado\google_queue;
 use local_fpvirtual_gestion_alumnado\run_store;
 use local_fpvirtual_gestion_alumnado\runner;
 use local_fpvirtual_gestion_alumnado\sigad\client;
@@ -108,6 +109,7 @@ final class engine_test extends \advanced_testcase {
         $csv = file_get_contents(run_store::artifact($record, 'csv'));
         $this->assertStringContainsString('00000001r@fpvirtualaragon.es', $csv);
         $this->assertStringContainsString('/Alumnado', $csv);
+        $this->assertNotNull(run_store::artifact($record, 'bajas'), 'Se genera el CSV de bajas para Google');
         $this->assertStringNotContainsString(
             'password',
             strtolower(json_encode(json_decode($record->summary))),
@@ -118,8 +120,12 @@ final class engine_test extends \advanced_testcase {
         $this->assertSame(2, count(array_keys($to, 'pruebas@example.com')), 'Dos bienvenidas redirigidas');
         $this->assertContains('gestion@example.com', $to);
 
+        $altas = google_queue::pending(google_queue::ALTAS);
+        $this->assertSame(['00000001r', 'x0000002t'], array_column($altas, 'username'), 'Altas en la cola de Google');
+
         $second = $this->engine()->run('apply', 'manual', $this->fixture);
         $this->assertSame(0, $second['plan']->total_actions());
+        $this->assertCount(2, google_queue::pending(google_queue::ALTAS), 'La segunda ejecución no duplica altas');
     }
 
     public function test_sigad_vacio_aborta(): void {

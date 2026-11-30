@@ -65,6 +65,7 @@ con cuatro pestañas:
 - **Historial** — cada ejecución con su resumen, informe y ficheros descargables
   (log, informe, plan; el CSV de altas y la copia de SIGAD solo con la capacidad `:launch`).
 - **Ejecutar ahora** — lanza un dry-run o un apply en segundo plano (tarea adhoc). Solo con la capacidad `:launch`.
+- **Google** — CSV de altas y de bajas pendientes de cargar en Google Workspace, con el botón **Marcar como procesado**. Solo con la capacidad `:launch`.
 - **Configuración** — los ajustes del plugin. Solo para quien puede configurar el sitio.
 
 ### Línea de comandos
@@ -78,10 +79,29 @@ sudo -u www-data php local/fpvirtual_gestion_alumnado/cli/sync.php --mode=apply 
 
 Códigos de salida: `0` correcta, `1` error, `2` detenida por una guarda de seguridad.
 
+### CSV para Google Workspace (pestaña Google)
+
+Dos colas de cuentas pendientes de cargar en la consola de Google (*Usuarios > Actualizar usuarios de forma masiva*),
+en formato de carga masiva de usuarios. Solo se actualizan en las ejecuciones en modo **apply**.
+
+| Cola | Qué contiene | Estado en Google |
+|---|---|---|
+| **Altas y reactivaciones** | Cuentas creadas en Moodle, con su contraseña inicial. Se acumulan ejecución tras ejecución. También el alumnado reactivado en Moodle cuya baja ya se había procesado en Google (sin contraseña). | `Active` |
+| **Bajas** | Alumnado que **no figura en SIGAD y está suspendido en Moodle**, con cuenta del dominio `emaildomain`, menos el ya procesado. Se recalcula en cada ejecución. En apply se excluyen las suspensiones que han fallado. | `Suspended` |
+
+Flujo: **Descargar CSV** → subirlo en Google → **Marcar como procesado**, que vacía la cola. Las bajas procesadas se
+registran y no vuelven a salir mientras sigan suspendidas; si el alumno se reactiva, su cuenta pasa a la cola de altas.
+
+Solo se puede marcar como procesado lo que se ha descargado: si una ejecución cambia la cola después de la descarga,
+el botón desaparece hasta volver a descargarla. Las colas se guardan en `{dataroot}/fpvirtual_gestion_alumnado/google/`
+(permisos 0600) y se modifican con el mismo bloqueo que la sincronización.
+
+Además, cada ejecución (también en dry-run) deja en su historial `bajas_google.csv` con la lista completa de bajas.
+
 ### Artefactos de cada ejecución
 
 En `{dataroot}/fpvirtual_gestion_alumnado/runs/{id}/`: `output.log`, `informe.md`, `plan.json`,
-`altas_google.csv` (permisos 0600, contiene contraseñas iniciales) y `sigad.json`. Se purgan
+`altas_google.csv` (permisos 0600, contiene contraseñas iniciales), `bajas_google.csv` (permisos 0600) y `sigad.json`. Se purgan
 con la retención configurada.
 
 ## Permisos

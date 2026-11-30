@@ -46,11 +46,18 @@ class report {
         plan::DISCARDED => 'Registros de SIGAD descartados',
     ];
 
+    /** @var string[] Cabecera del CSV de carga masiva de usuarios de Google Workspace. */
+    public const GOOGLE_HEADER = [
+        'First Name [Required]', 'Last Name [Required]', 'Email Address [Required]', 'Password [Required]',
+        'Password Hash Function [UPLOAD ONLY]', 'Org Unit Path [Required]', 'New Primary Email [UPLOAD ONLY]',
+        'Recovery Email', 'Work Secondary Email', 'New Status [UPLOAD ONLY]',
+    ];
+
     /**
      * Informe Markdown completo.
      *
      * @param plan $plan
-     * @param array $meta runid, modo, origen, estado, inicio, mensaje, violaciones
+     * @param array $meta runid, modo, origen, estado, inicio, mensaje, violaciones, bajas_google
      * @param result|null $result null en dry-run o si no se aplicó
      * @param array $emails estadísticas del notificador
      * @return string
@@ -102,6 +109,9 @@ class report {
             ] as $key => $label
         ) {
             $md[] = "| {$label} | " . ($plan->stats[$key] ?? 0) . ' |';
+        }
+        if (isset($meta['bajas_google'])) {
+            $md[] = '| Cuentas a suspender en Google (bajas_google.csv) | ' . $meta['bajas_google'] . ' |';
         }
         if ($emails) {
             $md[] = '| Emails enviados / fallidos / omitidos por límite | ' .
@@ -182,15 +192,37 @@ class report {
      * @return string
      */
     public static function google_csv(array $created): string {
-        $rows = [[
-            'First Name [Required]', 'Last Name [Required]', 'Email Address [Required]', 'Password [Required]',
-            'Password Hash Function [UPLOAD ONLY]', 'Org Unit Path [Required]', 'New Primary Email [UPLOAD ONLY]',
-            'Recovery Email', 'Work Secondary Email', 'New Status [UPLOAD ONLY]',
-        ]];
+        $rows = [self::GOOGLE_HEADER];
         foreach ($created as $c) {
             $rows[] = [$c['firstname'], $c['lastname'], $c['email'], $c['password'], '', '/Alumnado', '',
                 $c['emailsigad'], $c['emailsigad'], 'Active'];
         }
+        return self::csv($rows);
+    }
+
+    /**
+     * CSV de bajas para Google Workspace: suspende las cuentas del alumnado que no figura en
+     * SIGAD y está suspendido en Moodle. Mismo formato que {@see self::google_csv()}; la
+     * contraseña y los emails de recuperación van vacíos para no modificarlos.
+     *
+     * @param array[] $users {@see analyzer::google_suspensions()}
+     * @return string
+     */
+    public static function google_suspend_csv(array $users): string {
+        $rows = [self::GOOGLE_HEADER];
+        foreach ($users as $u) {
+            $rows[] = [$u['firstname'], $u['lastname'], $u['email'], '', '', '/Alumnado', '', '', '', 'Suspended'];
+        }
+        return self::csv($rows);
+    }
+
+    /**
+     * Filas a CSV.
+     *
+     * @param array[] $rows
+     * @return string
+     */
+    public static function csv(array $rows): string {
         $fh = fopen('php://temp', 'r+');
         foreach ($rows as $row) {
             fputcsv($fh, $row, ',', '"', '\\');

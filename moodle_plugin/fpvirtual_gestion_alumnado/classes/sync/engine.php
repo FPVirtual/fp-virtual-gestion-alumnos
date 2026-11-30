@@ -17,6 +17,7 @@
 namespace local_fpvirtual_gestion_alumnado\sync;
 
 use local_fpvirtual_gestion_alumnado\config;
+use local_fpvirtual_gestion_alumnado\google_queue;
 use local_fpvirtual_gestion_alumnado\run_store;
 use local_fpvirtual_gestion_alumnado\sigad\client;
 use local_fpvirtual_gestion_alumnado\sigad\parser;
@@ -153,7 +154,8 @@ class engine {
 
             // 4. Análisis.
             $state = moodle_state::load($this->config);
-            $plan = (new analyzer($sigad, $state, $this->config, $now))->analyze();
+            $analyzer = new analyzer($sigad, $state, $this->config, $now);
+            $plan = $analyzer->analyze();
             file_put_contents(
                 $dir . '/' . run_store::ARTIFACTS['plan'][0],
                 json_encode($plan->to_array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
@@ -187,6 +189,43 @@ class engine {
                     file_put_contents($csv, report::google_csv($result->created));
                     chmod($csv, 0600);
                 }
+            }
+
+            // 7. Bajas en Google: alumnado que no figura en SIGAD y queda suspendido en Moodle.
+            // En apply se descartan las suspensiones que han fallado (siguen activos en Moodle).
+            $bajas = $analyzer->google_suspensions();
+            if ($result) {
+                $fallidas = [];
+                foreach ($result->errors as $error) {
+                    if ($error['type'] === plan::SUSPEND_USER) {
+                        $fallidas[$error['username']] = true;
+                    }
+                }
+                $bajas = array_values(array_filter($bajas, fn($u) => !isset($fallidas[$u['username']])));
+            }
+            $csv = $dir . '/' . run_store::ARTIFACTS['bajas'][0];
+            file_put_contents($csv, report::google_suspend_csv($bajas));
+            chmod($csv, 0600);
+            $meta['bajas_google'] = count($bajas);
+            $this->log('CSV de bajas para Google: ' . count($bajas) . ' cuentas a suspender');
+
+            // 8. Colas de Google (pestaña Google del panel): solo en apply.
+            if ($result) {
+                $fallidas = [];
+                foreach ($result->errors as $error) {
+                    $fallidas[$error['type']][$error['username']] = true;
+                }
+                $reactivados = [];
+                foreach ($plan->get(plan::REACTIVATE_USER) as $op) {
+                    $user = $state->users[$op['userid']] ?? null;
+                    if ($user && !isset($fallidas[plan::REACTIVATE_USER][$op['username']])) {
+                        $reactivados[] = $user;
+                    }
+                }
+                $colas = google_queue::update_after_apply($result->created, $reactivados, $bajas, $runid);
+                $meta['google'] = $colas;
+                $this->log("Colas de Google: {$colas['altas']} altas y {$colas['reactivaciones']} reactivaciones " .
+                    "añadidas; {$colas['bajas']} bajas pendientes de procesar");
             }
 
             $exitcode = ($result && $result->error_count()) ? self::EXIT_ERROR : self::EXIT_OK;
@@ -267,6 +306,7 @@ class engine {
             'stats' => $plan->stats,
             'resultado' => $result ? $result->summary() : null,
             'emails' => $notifier->stats,
+            'bajas_google' => $meta['bajas_google'] ?? null,
         ];
         $this->log("Fin de la ejecución #{$runid}: {$meta['estado']} (código {$exitcode})");
         run_store::finish($runid, $exitcode, $this->output(), $summary, $status);

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Pestaña Google: CSV de altas y bajas para Google Workspace** (plugin 0.2.3). Dos colas de cuentas pendientes de cargar en la consola de Google, en formato de carga masiva de usuarios, actualizadas en cada ejecución en modo apply:
+  - **Altas y reactivaciones** (`Active`): las cuentas creadas, con su contraseña inicial, se acumulan entre ejecuciones; también el alumnado reactivado cuya baja ya se había procesado en Google.
+  - **Bajas** (`Suspended`): alumnado que no figura en SIGAD y está suspendido en Moodle, con cuenta del dominio corporativo, menos el ya procesado.
+  - Botón **Marcar como procesado**: vacía la cola; las bajas procesadas se registran para no repetirlas. Solo se puede marcar lo descargado: si la cola cambia tras la descarga, hay que descargarla de nuevo.
+  - Colas en `{dataroot}/fpvirtual_gestion_alumnado/google/` (0600), con el mismo bloqueo que la sincronización. Pestaña solo con la capacidad `:launch`.
+  - Cada ejecución deja además `bajas_google.csv` (lista completa) en su historial, y el informe indica cuántas cuentas incluye.
+  - `analyzer::google_suspensions()`: usuarios del ámbito no emparejados con SIGAD (mismo criterio que las bajas R10). `moodle_state` carga también el email del usuario.
+
 ### Changed
 
 - **Panel del plugin en una sola entrada** (plugin 0.2.2). En *Plugins locales* había cuatro entradas: los ajustes y tres páginas («Gestión alumnado: estado», «historial» y «ejecutar ahora»). Ahora hay una, **FP Virtual: gestión de alumnado**, con las pestañas **Estado**, **Historial**, **Ejecutar ahora** y **Configuración**.

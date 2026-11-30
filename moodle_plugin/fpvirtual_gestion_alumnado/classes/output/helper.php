@@ -34,24 +34,9 @@ class helper {
     public const PANEL = 'local_fpvirtual_gestion_alumnado_panel';
 
     /**
-     * Prepara una página del panel: acceso, contexto, título y URL real.
-     *
-     * Todas las pestañas cuelgan de la misma entrada del menú (self::PANEL).
-     *
-     * @param string $script nombre del script dentro de admin/ (status.php, logs.php, launch.php)
-     * @param array $params parámetros de la URL
-     */
-    public static function setup_page(string $script, array $params = []): void {
-        global $CFG;
-        require_once($CFG->libdir . '/adminlib.php');
-        admin_externalpage_setup(self::PANEL, '', null,
-            new \moodle_url('/local/fpvirtual_gestion_alumnado/admin/' . $script, $params));
-    }
-
-    /**
      * Barra de pestañas del panel.
      *
-     * @param string $current pestaña activa: status, logs o launch
+     * @param string $current pestaña activa: status, logs, launch o google
      * @return string
      */
     public static function tabs(string $current): string {
@@ -66,10 +51,14 @@ class helper {
         ];
         if (has_capability('local/fpvirtual_gestion_alumnado:launch', $context)) {
             $tabs[] = new \tabobject('launch', $url('launch.php'), get_string('tab:launch', $component));
+            $tabs[] = new \tabobject('google', $url('google.php'), get_string('tab:google', $component));
         }
         if (has_capability('moodle/site:config', $context)) {
-            $tabs[] = new \tabobject('settings', new \moodle_url('/admin/settings.php', ['section' => $component]),
-                get_string('tab:settings', $component));
+            $tabs[] = new \tabobject(
+                'settings',
+                new \moodle_url('/admin/settings.php', ['section' => $component]),
+                get_string('tab:settings', $component)
+            );
         }
         return $OUTPUT->tabtree($tabs, $current);
     }

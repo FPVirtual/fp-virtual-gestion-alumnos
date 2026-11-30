@@ -146,7 +146,7 @@ if ($hassiteconfig) {
 
     $ADMIN->add('localplugins', $settings);
 
-    // Única entrada del menú: el panel, con pestañas Estado, Historial, Ejecutar ahora y Configuración.
+    // La única entrada del menú es el panel, con pestañas Estado, Historial, Ejecutar ahora, Google y Configuración.
     $ADMIN->add('localplugins', new admin_externalpage(
         \local_fpvirtual_gestion_alumnado\output\helper::PANEL,
         $str('pluginname'),

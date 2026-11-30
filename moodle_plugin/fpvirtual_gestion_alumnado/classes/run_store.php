@@ -51,6 +51,7 @@ class run_store {
         'report' => ['informe.md', 'text/markdown', false],
         'plan' => ['plan.json', 'application/json', false],
         'csv' => ['altas_google.csv', 'text/csv', true],
+        'bajas' => ['bajas_google.csv', 'text/csv', true],
         'sigad' => ['sigad.json', 'application/json', true],
     ];
 

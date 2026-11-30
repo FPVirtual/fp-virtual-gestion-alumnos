@@ -23,11 +23,17 @@
  */
 
 require_once(__DIR__ . '/../../../config.php');
+require_once($CFG->libdir . '/adminlib.php');
 require_once($CFG->libdir . '/filelib.php');
 
 $component = 'local_fpvirtual_gestion_alumnado';
 
-\local_fpvirtual_gestion_alumnado\output\helper::setup_page('logs.php');
+admin_externalpage_setup(
+    \local_fpvirtual_gestion_alumnado\output\helper::PANEL,
+    '',
+    null,
+    new moodle_url('/local/fpvirtual_gestion_alumnado/admin/logs.php')
+);
 $context = context_system::instance();
 require_capability('local/fpvirtual_gestion_alumnado:viewstatus', $context);
 

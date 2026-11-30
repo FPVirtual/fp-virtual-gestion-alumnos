@@ -31,7 +31,7 @@ use local_fpvirtual_gestion_alumnado\config;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class moodle_state {
-    /** @var array[] Usuarios no borrados por id: id, username, firstname, lastname, suspended, idsigad, emailsigad. */
+    /** @var array[] Usuarios no borrados por id: id, username, firstname, lastname, email, suspended, idsigad, emailsigad. */
     public array $users = [];
 
     /** @var int[] username (minúsculas) => id, de todos los usuarios no borrados. */
@@ -140,7 +140,7 @@ class moodle_state {
         $idsigadfield = $this->field_id('idsigad');
         $emailfield = $this->field_id('emailsigad');
 
-        $sql = "SELECT u.id, u.username, u.auth, u.firstname, u.lastname, u.suspended,
+        $sql = "SELECT u.id, u.username, u.auth, u.firstname, u.lastname, u.email, u.suspended,
                        ids.data AS idsigad, em.data AS emailsigad
                   FROM {user} u
              LEFT JOIN {user_info_data} ids ON ids.userid = u.id AND ids.fieldid = :f1
@@ -160,6 +160,7 @@ class moodle_state {
                 'username' => $username,
                 'firstname' => (string)$r->firstname,
                 'lastname' => (string)$r->lastname,
+                'email' => trim((string)$r->email),
                 'suspended' => (int)$r->suspended,
                 'idsigad' => $idsigad,
                 'emailsigad' => trim((string)$r->emailsigad),
